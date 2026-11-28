@@ -274,6 +274,56 @@ def sd_rbox(lx: np.ndarray, ly: np.ndarray, cx: float, cy: float, hx: float, hy:
     return np.hypot(np.maximum(qx, 0.0), np.maximum(qy, 0.0)) + np.minimum(np.maximum(qx, qy), 0.0) - r
 
 
+def sd_sq_box(lx: np.ndarray, ly: np.ndarray, cx: float, cy: float, hx: float, hy: float, ang: float = 0.0) -> np.ndarray:
+    if abs(ang) > 1e-6:
+        rx, ry = rot_xy(lx, ly, cx, cy, ang)
+        return sd_rbox(rx, ry, 0.0, 0.0, hx, hy, 0.0)
+    return sd_rbox(lx, ly, cx, cy, hx, hy, 0.0)
+
+
+def sd_sq_seg(lx: np.ndarray, ly: np.ndarray, x0: float, y0: float, x1: float, y1: float, half_t: float) -> np.ndarray:
+    cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+    dx, dy = x1 - x0, y1 - y0
+    length = math.hypot(dx, dy)
+    if length < 1e-9:
+        return sd_sq_box(lx, ly, cx, cy, half_t, half_t)
+    return sd_sq_box(lx, ly, cx, cy, length * 0.5 + half_t, half_t, math.atan2(dy, dx))
+
+
+def sd_sq_ring(lx: np.ndarray, ly: np.ndarray, cx: float, cy: float, half_size: float, half_t: float) -> np.ndarray:
+    return sd_sub(
+        sd_sq_box(lx, ly, cx, cy, half_size + half_t, half_size + half_t),
+        sd_sq_box(lx, ly, cx, cy, half_size - half_t, half_size - half_t),
+    )
+
+
+def sd_sq_question_mark(lx: np.ndarray, ly: np.ndarray, bx: float, by: float, t: float = 0.76) -> np.ndarray:
+    return sd_union(
+        sd_sq_box(lx, ly, bx, by - 4.4, 2.55, t),
+        sd_sq_box(lx, ly, bx - 1.85, by - 3.6, t, 1.5),
+        sd_sq_box(lx, ly, bx + 1.85, by - 2.3, t, 2.75),
+        sd_sq_box(lx, ly, bx + 0.92, by - 0.25, 1.65, t),
+        sd_sq_box(lx, ly, bx, by + 0.95, t, 1.45),
+        sd_sq_box(lx, ly, bx, by + 4.15, t * 1.12, t * 1.12),
+    )
+
+
+def sd_sq_pin_badge(lx: np.ndarray, ly: np.ndarray, px: float = 7.0, py: float = 4.2) -> np.ndarray:
+    head = sd_sq_ring(lx, ly, px, py, 2.45, 1.05)
+    lv = sd_sq_seg(lx, ly, px - 2.5, py + 2.8, px, py + 7.2, 0.85)
+    rv = sd_sq_seg(lx, ly, px + 2.5, py + 2.8, px, py + 7.2, 0.85)
+    ct = sd_sq_seg(lx, ly, px, py + 3.0, px, py + 7.2, 0.88)
+    return sd_union(head, lv, rv, ct)
+
+
+def sd_sq_person_badge(lx: np.ndarray, ly: np.ndarray, ux: float = 6.8, uy: float = 3.2) -> np.ndarray:
+    return sd_union(
+        sd_sq_box(lx, ly, ux, uy, 2.15, 2.15),
+        sd_sq_box(lx, ly, ux, uy + 5.75, 4.15, 2.15),
+        sd_sq_box(lx, ly, ux, uy + 3.45, 2.75, 0.75),
+    )
+
+
 def sd_union(*sdfs: np.ndarray) -> np.ndarray:
     res = sdfs[0]
     for d in sdfs[1:]:
@@ -834,6 +884,149 @@ def proximity_dot_sdf(
 
 
 # ---------------------------------------------------------------------------
+# 2B. PROXIMITY-DOT SQUARE SPECIAL (100% SQUARE DYNAMIC MORPHING DOT ▪!)
+# ---------------------------------------------------------------------------
+
+def _sq_perimeter_xy(u: float, radius: float) -> tuple[float, float]:
+    """Clockwise point on square perimeter [-R, +R]^2 starting at top-center (0, -R)."""
+    s = (u % 1.0) * (8.0 * radius)
+    if s < radius:
+        return s, -radius
+    if s < 3.0 * radius:
+        return radius, -radius + (s - radius)
+    if s < 5.0 * radius:
+        return radius - (s - 3.0 * radius), radius
+    if s < 7.0 * radius:
+        return -radius, radius - (s - 5.0 * radius)
+    return -radius + (s - 7.0 * radius), -radius
+
+
+def proximity_dot_square_sdf(
+    role_key: str,
+    x: np.ndarray,
+    y: np.ndarray,
+    t: float,
+) -> tuple[np.ndarray, tuple[float, float]]:
+    """
+    100% Square / Orthogonal Dynamic Morphing Dot (▪) — zero circles, zero round caps!
+    """
+    if role_key == "normal":
+        return sd_sq_box(x, y, 0.0, 0.0, 3.35, 3.35), (0.0, 0.0)
+
+    if role_key == "precision":
+        return sd_union(sd_sq_box(x, y, 0.0, 0.0, 1.32, 1.32), sd_sq_ring(x, y, 0.0, 0.0, 7.4, 0.62)), (0.0, 0.0)
+
+    if role_key == "text":
+        return sd_union(
+            sd_sq_box(x, y, 0.0, 0.0, 0.92, 9.2),
+            sd_sq_box(x, y, 0.0, 0.0, 1.75, 1.75),
+            sd_sq_box(x, y, 0.0, -9.6, 2.8, 0.95),
+            sd_sq_box(x, y, 0.0, 9.6, 2.8, 0.95),
+        ), (0.0, 0.0)
+
+    if role_key == "unavailable":
+        return sd_union(
+            sd_sq_ring(x, y, 0.0, 0.0, 8.4, 1.15),
+            sd_sq_seg(x, y, -5.8, -5.8, 5.8, 5.8, 1.02),
+        ), (0.0, 0.0)
+
+    if role_key == "vertical":
+        return sd_union(
+            sd_sq_box(x, y, 0.0, 0.0, 1.55, 5.0),
+            sd_sq_box(x, y, 0.0, -9.4, 1.55, 1.55),
+            sd_sq_box(x, y, 0.0, 9.4, 1.55, 1.55),
+        ), (0.0, 0.0)
+
+    if role_key == "horizontal":
+        return sd_union(
+            sd_sq_box(x, y, 0.0, 0.0, 5.0, 1.55),
+            sd_sq_box(x, y, -9.4, 0.0, 1.55, 1.55),
+            sd_sq_box(x, y, 9.4, 0.0, 1.55, 1.55),
+        ), (0.0, 0.0)
+
+    if role_key in ("diagonal1", "diagonal2"):
+        s = 1.0 if role_key == "diagonal1" else -1.0
+        ang = math.pi / 4.0 * s
+        return sd_union(
+            sd_sq_seg(x, y, -3.5 * s, -3.5, 3.5 * s, 3.5, 1.52),
+            sd_sq_box(x, y, -7.4 * s, -7.4, 1.52, 1.52, ang),
+            sd_sq_box(x, y, 7.4 * s, 7.4, 1.52, 1.52, ang),
+        ), (0.0, 0.0)
+
+    if role_key == "move":
+        return sd_union(
+            sd_sq_box(x, y, 0.0, 0.0, 2.75, 2.75),
+            sd_sq_box(x, y, -7.8, 0.0, 1.55, 1.55),
+            sd_sq_box(x, y, 7.8, 0.0, 1.55, 1.55),
+            sd_sq_box(x, y, 0.0, -7.8, 1.55, 1.55),
+            sd_sq_box(x, y, 0.0, 7.8, 1.55, 1.55),
+        ), (0.0, 0.0)
+
+    if role_key == "alternate":
+        return sd_union(
+            sd_sq_box(x, y, 0.0, -9.2, 1.55, 1.55),
+            sd_sq_box(x, y, 0.0, -4.6, 1.95, 2.6),
+            sd_sq_box(x, y, 0.0, 1.6, 3.25, 3.25),
+        ), (0.0, -9.2)
+
+    if role_key == "handwriting":
+        nib = sd_sq_box(x, y, -9.6, 9.6, 1.32, 1.32, math.pi / 4.0)
+        shaft = sd_sq_seg(x, y, 6.8, -6.8, -5.6, 5.6, 1.65)
+        collar = sd_sq_seg(x, y, 2.4, -6.2, 6.2, -2.4, 0.65)
+        return sd_union(sd_sub(shaft, collar), nib), (-9.6, 9.6)
+
+    if role_key in ("pin", "person"):
+        hx, hy = -3.8, -4.0
+        sq = sd_sq_box(x, y, hx, hy, 2.95, 2.95)
+        badge = sd_sq_pin_badge(x, y) if role_key == "pin" else sd_sq_person_badge(x, y)
+        return sd_union(sq, badge), (hx, hy)
+
+    if role_key == "working":
+        # 60 FPS Square-Orbit Proximity: satellite square glides around 90-degree square track, tugging central ▪!
+        sx_o, sy_o = _sq_perimeter_xy(t, 7.8)
+        main_sq = sd_sq_box(x, y, sx_o * 0.14, sy_o * 0.14, 3.25, 3.25)
+        sat_sq = sd_sq_box(x, y, sx_o, sy_o, 1.85, 1.85)
+        # Subtle trailing micro-square 12% behind along the square track
+        tx_o, ty_o = _sq_perimeter_xy(t - 0.11, 7.8)
+        trail_sq = sd_sq_box(x, y, tx_o, ty_o, 1.05, 1.05)
+        return sd_union(main_sq, sat_sq, trail_sq), (0.0, 0.0)
+
+    if role_key == "busy":
+        # 60 FPS Kinetic Square Morph: singular ▪ splits & rotates into twin/quad orthogonal blocks and coalesces!
+        ang = t * (math.pi / 2.0)
+        split = 0.5 * (1.0 - math.cos(2.0 * math.pi * t))
+        sep = 5.6 * split
+        ca, sa = math.cos(ang), math.sin(ang)
+        r_main = 3.35 - 0.85 * split
+        b1 = sd_sq_box(x, y, sep * ca, sep * sa, r_main, r_main, ang)
+        b2 = sd_sq_box(x, y, -sep * ca, -sep * sa, r_main, r_main, ang)
+        r_sub = 1.95 * split
+        if r_sub > 0.25:
+            b3 = sd_sq_box(x, y, -sep * 0.72 * sa, sep * 0.72 * ca, r_sub, r_sub, ang)
+            b4 = sd_sq_box(x, y, sep * 0.72 * sa, -sep * 0.72 * ca, r_sub, r_sub, ang)
+            return sd_union(b1, b2, b3, b4), (0.0, 0.0)
+        return sd_union(b1, b2), (0.0, 0.0)
+
+    if role_key == "link":
+        # 60 FPS Magnetic Square Halo Morph: solid ▪ <-> breathing hollow square frame □ + center ▪!
+        m = 0.5 * (1.0 - math.cos(2.0 * math.pi * t))
+        outer_h = 3.8 + 4.4 * m
+        cut_h = max(0.0, 5.8 * m - 0.4)
+        shell = sd_sq_box(x, y, 0.0, 0.0, outer_h, outer_h)
+        if cut_h > 0.25:
+            shell = sd_sub(shell, sd_sq_box(x, y, 0.0, 0.0, cut_h, cut_h))
+        pinpoint = sd_sq_box(x, y, 0.0, 0.0, 1.25 + 0.55 * (1.0 - m), 1.25 + 0.55 * (1.0 - m))
+        return sd_union(shell, pinpoint), (0.0, 0.0)
+
+    if role_key == "help":
+        hx, hy = -3.8, -4.0
+        bob = -1.15 * math.sin(2.0 * math.pi * t)
+        return sd_union(sd_sq_box(x, y, hx, hy, 2.95, 2.95), sd_sq_question_mark(x, y, 7.2, 6.2 + bob, t=0.76)), (hx, hy)
+
+    raise ValueError(f"Unknown role_key: {role_key}")
+
+
+# ---------------------------------------------------------------------------
 # High-Level Pack Renderers
 # ---------------------------------------------------------------------------
 
@@ -852,6 +1045,12 @@ def render_edition_frame(
         st = SOLID_WHITE if edition == "dot_white" else SOLID_BLACK
         d_b, (hx, hy) = proximity_dot_sdf(role_key, lx, ly, t)
         d_s, _ = proximity_dot_sdf(role_key, sx, sy, t)
+        return shade_solid(size, d_b, d_s, st, rim_width=0.82), hotspot_px(size, hx, hy)
+
+    if edition in ("dot_sq_white", "dot_sq_black"):
+        st = SOLID_WHITE if edition == "dot_sq_white" else SOLID_BLACK
+        d_b, (hx, hy) = proximity_dot_square_sdf(role_key, lx, ly, t)
+        d_s, _ = proximity_dot_square_sdf(role_key, sx, sy, t)
         return shade_solid(size, d_b, d_s, st, rim_width=0.82), hotspot_px(size, hx, hy)
 
     if edition in ("solid_white", "solid_black"):
@@ -1389,7 +1588,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generate Proximity Super-HD Multi-Size Cursor Collection.")
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent)
     parser.add_argument("--workers", type=int, default=min(4, max(1, os.cpu_count() or 4)))
+    parser.add_argument("--only-dot-square", action="store_true", help="Only build Proximity-Dot-Square packs")
     args = parser.parse_args()
+
+    dot_sq_job = (
+        args.out, "proximity_dot_square",
+        "Proximity Dot Square — Dynamic Morphing",
+        "100% Square Orthogonal Dynamic Dot (▪) with 60 FPS Kinetic Morphing — Zero Circles",
+        "Square Dot (▪)", "100% Square Morph",
+        "dot_sq_white", "Proximity-Dot-Square-White", "Proximity Dot Square White",
+        "dot_sq_black", "Proximity-Dot-Square-Black", "Proximity Dot Square Black",
+        False,
+    )
 
     dual_jobs = [
         (
@@ -1401,6 +1611,7 @@ def main() -> None:
             "dot_black", "Proximity-Dot-Black", "Proximity Dot Black",
             False,
         ),
+        dot_sq_job,
         (
             args.out, "proximity_solid",
             "Proximity Cross — Solid Monochrome",
@@ -1421,7 +1632,12 @@ def main() -> None:
         ),
     ]
 
-    print(f"Building Proximity collection (7 packs, 119 cursors) with {args.workers} workers...")
+    if args.only_dot_square:
+        print("Building Proximity-Dot-Square (2 packs, 34 cursors) + 1080p preview...")
+        print("  [OK]", _job_dual_group(dot_sq_job), flush=True)
+        return
+
+    print(f"Building Proximity collection (9 packs, 153 cursors) with {args.workers} workers...")
     with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as ex:
         futs = [ex.submit(_job_dual_group, j) for j in dual_jobs]
         futs.append(ex.submit(_job_invert, args.out))

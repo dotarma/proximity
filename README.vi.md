@@ -4,7 +4,7 @@
 
 # Proximity — Bộ Con Trỏ Super-HD Đa Cỡ (Chữ Thập Từ Trường & Dot Morphing)
 
-Bộ con trỏ độc bản kế thừa tinh thần dòng **Cross Series**: bốn cánh kim vát nhọn hội tụ bằng khoảng hở từ trường quanh chấm tâm nổi (`.`) — đi kèm phiên bản đặc biệt **Dynamic Morphing Dot (`.`)** thuần dấu chấm không dùng chữ thập.
+Bộ con trỏ độc bản kế thừa tinh thần dòng **Cross Series**: bốn cánh kim vát nhọn hội tụ bằng khoảng hở từ trường quanh chấm tâm nổi (`.`) — đi kèm các phiên bản đặc biệt **Dynamic Morphing Dot (`.` & `▪`)** thuần dấu chấm không dùng chữ thập.
 
 Mỗi bộ đều nhúng sẵn độ phân giải **Super-HD đa cỡ (`32×32`, `48×48`, `64×64` + HiDPI `96 / 128 / 256 px`)** và animation **`.ani` 60 FPS** (`JifRate = 1`).
 
@@ -19,7 +19,16 @@ Không còn chữ thập — chỉ một **dấu chấm `.` duy nhất** biến 
 
 ---
 
-## 2. Proximity Cross — Frosted Acrylic
+## 2. Proximity Dot Square — Dynamic Square Morphing (`▪`)
+`Proximity-Dot-Square-White` · `Proximity-Dot-Square-Black`
+
+Phiên bản **chấm vuông (`▪`)** chuẩn trực giao 100% không góc bo tròn — vệ tinh vuông chạy quanh quỹ đạo hình vuông 90° (`working.ani`), khối vuông giãn-tách-xoay-nhập ở 60 FPS (`busy.ani`), khung halo vuông nhịp thở (`link.ani`) và toàn bộ 17 trạng thái mang hình học góc vuông sắc cạnh.
+
+![Proximity Dot Square Dynamic Morphing 1920x1080](previews/proximity_dot_square_1920x1080.gif)
+
+---
+
+## 3. Proximity Cross — Frosted Acrylic
 `Proximity-Acrylic-Frost` · `Proximity-Acrylic-Smoke`
 
 Chất liệu **kính mờ Acrylic Windows 11 xuyên thấu** với hạt kính mờ mịn, vệt sáng phản chiếu chéo, viền khúc xạ hai chiều và chấm tâm `.` phát sáng sắc nét ở chính giữa.
@@ -28,7 +37,7 @@ Chất liệu **kính mờ Acrylic Windows 11 xuyên thấu** với hạt kính 
 
 ---
 
-## 3. Proximity Cross — Solid Monochrome
+## 4. Proximity Cross — Solid Monochrome
 `Proximity-Solid-White` · `Proximity-Solid-Black`
 
 Chữ thập vát Proximity với hai tông **Solid Trắng** và **Solid Đen** thuần khiết, viền đối cực mảnh sắc nét và bóng đổ mềm.
@@ -37,7 +46,7 @@ Chữ thập vát Proximity với hai tông **Solid Trắng** và **Solid Đen**
 
 ---
 
-## 4. Proximity Cross — Invert HD
+## 5. Proximity Cross — Invert HD
 `Proximity-Invert`
 
 Đảo màu phần cứng thật **1bpp Hardware XOR (`~ScreenColor`)** dựng giải tích lên tới `256 × 256` px, kèm hiệu ứng xoay co giãn xuyên tâm ở `busy.ani` và sao chổi vuốt nhọn 60 FPS.

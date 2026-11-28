@@ -4,7 +4,7 @@
 
 # Proximity — Super-HD Multi-Size Cross & Dynamic Dot Cursors
 
-A one-of-a-kind cursor collection rooted in the **Cross Series** lineage: four sculpted tapered needle-arms hovering in magnetic proximity around a floating center core (`.`) — plus a special **Dynamic Morphing Dot (`.`)** edition with zero crosshairs.
+A one-of-a-kind cursor collection rooted in the **Cross Series** lineage: four sculpted tapered needle-arms hovering in magnetic proximity around a floating center core (`.`) — plus special **Dynamic Morphing Dot (`.` & `▪`)** editions with zero crosshairs.
 
 Every pack embeds native **Super-HD multi-size resolutions (`32×32`, `48×48`, `64×64` + HiDPI `96 / 128 / 256 px`)** and **60 FPS `.ani` animations** (`JifRate = 1`).
 
@@ -19,7 +19,16 @@ No crosshairs — a pure singular **`.` dot** that morphs fluidly at 60 FPS usin
 
 ---
 
-## 2. Proximity Cross — Frosted Acrylic
+## 2. Proximity Dot Square — Dynamic Square Morphing (`▪`)
+`Proximity-Dot-Square-White` · `Proximity-Dot-Square-Black`
+
+100% orthogonal **square dot (`▪`)** counterpart with zero circles or rounded caps — crisp 90° square-perimeter satellite orbit (`working.ani`), kinetic square stretch/split/coalesce morph (`busy.ani`), breathing square halo (`link.ani`), and architectural square badges across all 17 roles.
+
+![Proximity Dot Square Dynamic Morphing 1920x1080](previews/proximity_dot_square_1920x1080.gif)
+
+---
+
+## 3. Proximity Cross — Frosted Acrylic
 `Proximity-Acrylic-Frost` · `Proximity-Acrylic-Smoke`
 
 Translucent **Windows 11 Frosted Acrylic glass** arms with deterministic frosted micro-grain, diagonal specular catchlight, directional glass bevels, and a crisp luminous center `.` pinpoint.
@@ -28,7 +37,7 @@ Translucent **Windows 11 Frosted Acrylic glass** arms with deterministic frosted
 
 ---
 
-## 3. Proximity Cross — Solid Monochrome
+## 4. Proximity Cross — Solid Monochrome
 `Proximity-Solid-White` · `Proximity-Solid-Black`
 
 Tapered Proximity cross geometry in crisp **Solid White** and **Solid Black** with opposite-polarity hairline rims and soft elevation shadows.
@@ -37,7 +46,7 @@ Tapered Proximity cross geometry in crisp **Solid White** and **Solid Black** wi
 
 ---
 
-## 4. Proximity Cross — Invert HD
+## 5. Proximity Cross — Invert HD
 `Proximity-Invert`
 
 True **1bpp Hardware XOR Screen Inversion (`~ScreenColor`)** rendered analytically up to `256 × 256` px with radial breathing `busy.ani` and a tapered 60 FPS orbiting comet.
